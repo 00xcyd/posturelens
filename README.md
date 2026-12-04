@@ -26,6 +26,12 @@ server-rendered UI, a synthetic demo scanner, and a read-only AWS role for real 
 - **Accounts** — read-only role connection and External ID.
 - **Audit** — recent security-relevant actions.
 
+## Demo
+
+[Watch the 29-second silent walkthrough](docs/demo.mp4): demo scan, finding detail, “after
+fixes” rescan, resolved findings, and the audit trail. The narration script is in
+[`docs/demo-script.md`](docs/demo-script.md).
+
 ## Quick start (SQLite, no Docker)
 
 ```bash

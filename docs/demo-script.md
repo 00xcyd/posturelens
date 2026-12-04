@@ -1,5 +1,8 @@
 # Demo script — 2 minutes
 
+Recorded walkthrough: [`demo.mp4`](demo.mp4) (silent, 29 seconds). Use this script for the
+voiceover.
+
 ## Before recording
 
 - Use a fresh database or reset the demo.
