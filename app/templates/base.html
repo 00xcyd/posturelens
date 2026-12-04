@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}PostureLens{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='app.css') }}">
+</head>
+<body>
+  {% if user %}
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-mark">PL</span>
+      <span>PostureLens</span>
+    </a>
+    <nav class="nav">
+      <a href="/" class="{{ 'active' if active == 'dashboard' else '' }}">Dashboard</a>
+      <a href="/findings" class="{{ 'active' if active == 'findings' else '' }}">Findings</a>
+      <a href="/scans" class="{{ 'active' if active == 'scans' else '' }}">Scans</a>
+      <a href="/accounts" class="{{ 'active' if active == 'accounts' else '' }}">Accounts</a>
+      {% if user.role == 'admin' %}
+      <a href="/audit" class="{{ 'active' if active == 'audit' else '' }}">Audit</a>
+      {% endif %}
+    </nav>
+    <div class="userbox">
+      <span class="user-email">{{ user.email }}</span>
+      <form method="post" action="/logout" class="inline-form">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button type="submit" class="link-button">Sign out</button>
+      </form>
+    </div>
+  </header>
+  {% endif %}
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

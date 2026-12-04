@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Accounts · PostureLens{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Connections</p>
+    <h1>AWS accounts</h1>
+    <p class="muted">Store a read-only role ARN and External ID. No AWS credentials are stored.</p>
+  </div>
+</div>
+
+<div class="banner">
+  <strong>Read-only by design</strong>
+  <span>
+    The scanner assumes a role with an ExternalId condition. The real scanner is milestone 3;
+    this page stores the connection metadata for that step.
+  </span>
+</div>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Connected accounts</h2>
+    <span class="muted">{{ accounts | length }} total</span>
+  </div>
+  {% if accounts %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Account ID</th>
+          <th>Mode</th>
+          <th>Role ARN</th>
+          <th>External ID</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for account in accounts %}
+        <tr>
+          <td>{{ account.name }}</td>
+          <td class="mono">{{ account.aws_account_id or '—' }}</td>
+          <td><span class="badge mode">{{ account.mode }}</span></td>
+          <td class="mono small">{{ account.role_arn or '—' }}</td>
+          <td class="mono small">{{ account.external_id or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">No accounts yet.</div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Connect an AWS sandbox</h2>
+  <p class="muted">
+    Deploy the Terraform role in <code>terraform/read_only_role</code>, then paste the role ARN
+    and External ID here. Use a dedicated sandbox account, never production.
+  </p>
+  <form method="post" action="/accounts" class="stack">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="form-grid">
+      <label class="field">
+        <span>Display name</span>
+        <input type="text" name="name" placeholder="AWS sandbox" required>
+      </label>
+      <label class="field">
+        <span>AWS account ID</span>
+        <input type="text" name="aws_account_id" pattern="\d{12}" placeholder="123456789012" required>
+      </label>
+      <label class="field">
+        <span>Role ARN</span>
+        <input type="text" name="role_arn"
+               placeholder="arn:aws:iam::123456789012:role/PostureLensReadOnly" required>
+      </label>
+      <label class="field">
+        <span>External ID</span>
+        <input type="text" name="external_id" placeholder="openssl rand -hex 16" required>
+      </label>
+    </div>
+    <button class="btn btn-primary" type="submit">Connect account</button>
+  </form>
+</section>
+{% endblock %}

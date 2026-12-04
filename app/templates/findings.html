@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Findings · PostureLens{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Inventory</p>
+    <h1>Findings</h1>
+    <p class="muted">{{ findings | length }} result{{ '' if findings | length == 1 else 's' }} shown.</p>
+  </div>
+</div>
+
+<form method="get" action="/findings" class="card filters">
+  <label class="field">
+    <span>Search</span>
+    <input type="search" name="q" value="{{ query }}" placeholder="Title or resource">
+  </label>
+  <label class="field">
+    <span>Severity</span>
+    <select name="severity">
+      <option value="">All</option>
+      {% for severity in severities %}
+      <option value="{{ severity }}" {{ 'selected' if severity_filter == severity else '' }}>{{ severity }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="field">
+    <span>Status</span>
+    <select name="status">
+      <option value="">All</option>
+      {% for status in statuses %}
+      <option value="{{ status }}" {{ 'selected' if status_filter == status else '' }}>{{ status | replace('_', ' ') }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <div class="filter-actions">
+    <button class="btn btn-primary" type="submit">Filter</button>
+    <a class="btn btn-ghost" href="/findings">Reset</a>
+  </div>
+</form>
+
+<section class="card">
+  {% if findings %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Severity</th>
+          <th>Finding</th>
+          <th>Resource</th>
+          <th>Status</th>
+          <th>Last seen</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for finding in findings %}
+        <tr>
+          <td><span class="badge sev-{{ finding.severity }}">{{ finding.severity }}</span></td>
+          <td>
+            <a href="/findings/{{ finding.id }}">{{ finding.title }}</a>
+            <div class="mono muted small">{{ finding.check_id }}</div>
+          </td>
+          <td class="mono small">{{ finding.resource }}</td>
+          <td><span class="badge status-{{ finding.status }}">{{ finding.status | replace('_', ' ') }}</span></td>
+          <td class="muted small">{{ finding.last_seen | dt }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">No findings match those filters.</div>
+  {% endif %}
+</section>
+{% endblock %}

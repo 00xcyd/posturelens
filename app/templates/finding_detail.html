@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ finding.title }} · PostureLens{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="/findings">← Back to findings</a></p>
+
+<div class="page-head">
+  <div>
+    <div class="badge-row">
+      <span class="badge sev-{{ finding.severity }}">{{ finding.severity }}</span>
+      <span class="badge status-{{ finding.status }}">{{ finding.status | replace('_', ' ') }}</span>
+    </div>
+    <h1 class="detail-title">{{ finding.title }}</h1>
+    <p class="mono muted">{{ finding.check_id }}</p>
+  </div>
+</div>
+
+<div class="detail-grid">
+  <section class="card">
+    <h2>Resource</h2>
+    <p class="mono">{{ finding.resource }}</p>
+    <dl class="meta-list">
+      <div><dt>Type</dt><dd>{{ finding.resource_type }}</dd></div>
+      <div><dt>First seen</dt><dd>{{ finding.first_seen | dt }}</dd></div>
+      <div><dt>Last seen</dt><dd>{{ finding.last_seen | dt }}</dd></div>
+      <div><dt>Resolved</dt><dd>{{ finding.resolved_at | dt }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>Description</h2>
+    <p>{{ finding.description }}</p>
+  </section>
+</div>
+
+<section class="card">
+  <h2>Remediation</h2>
+  <p>{{ finding.remediation }}</p>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Evidence</h2>
+    <pre class="pre">{{ finding.metadata_json | tojson(indent=2) }}</pre>
+  </section>
+
+  {% if user.role == 'admin' %}
+  <section class="card">
+    <h2>Update status</h2>
+    <form method="post" action="/findings/{{ finding.id }}/status" class="stack">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label class="field">
+        <span>Status</span>
+        <select name="new_status">
+          {% for status in statuses %}
+          <option value="{{ status }}" {{ 'selected' if finding.status == status else '' }}>{{ status | replace('_', ' ') }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button class="btn btn-primary" type="submit">Save status</button>
+    </form>
+    <p class="hint">Status changes are written to the audit log.</p>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

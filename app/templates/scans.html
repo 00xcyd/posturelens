@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Scans · PostureLens{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Runs</p>
+    <h1>Scans</h1>
+    <p class="muted">Run a synthetic scan, then simulate the fixes and rescan.</p>
+  </div>
+  <div class="actions">
+    <form method="post" action="/scans/demo" class="inline-form">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="fixed" value="0">
+      <button class="btn btn-primary" type="submit">Run demo scan</button>
+    </form>
+    <form method="post" action="/scans/demo" class="inline-form">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="fixed" value="1">
+      <button class="btn btn-ghost" type="submit">Run scan after fixes</button>
+    </form>
+  </div>
+</div>
+
+<div class="banner">
+  <strong>Demo flow</strong>
+  <span>
+    Run the first scan to load seven findings. Then run “after fixes” to remove the public S3
+    bucket and SSH-open security group from the results; those two findings become resolved.
+  </span>
+</div>
+
+<section class="card">
+  {% if scans %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Started</th>
+          <th>Mode</th>
+          <th>Status</th>
+          <th>Findings</th>
+          <th>Finished</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for scan in scans %}
+        <tr>
+          <td class="muted small">{{ scan.started_at | dt }}</td>
+          <td><span class="badge mode">{{ scan.mode }}</span></td>
+          <td><span class="badge status-{{ scan.status }}">{{ scan.status }}</span></td>
+          <td>{{ scan.finding_count }}</td>
+          <td class="muted small">{{ scan.finished_at | dt }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">No scans yet. Run one above.</div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Demo account</h2>
+  {% if demo_account %}
+  <p class="muted">
+    <span class="mono">{{ demo_account.name }}</span> ·
+    account <span class="mono">{{ demo_account.aws_account_id }}</span> ·
+    mode <span class="mono">{{ demo_account.mode }}</span>
+  </p>
+  <p class="hint">The demo scanner is synthetic and makes no AWS API calls.</p>
+  {% else %}
+  <div class="empty">Demo account is not configured.</div>
+  {% endif %}
+</section>
+{% endblock %}

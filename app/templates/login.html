@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Sign in · PostureLens{% endblock %}
+{% block content %}
+<div class="login-wrap">
+  <div class="login-card card">
+    <div class="brand brand-large">
+      <span class="brand-mark">PL</span>
+      <span>PostureLens</span>
+    </div>
+    <p class="muted">AWS security posture, without the noise.</p>
+
+    {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="/login" class="stack">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label class="field">
+        <span>Email</span>
+        <input type="email" name="email" autocomplete="username" required autofocus>
+      </label>
+      <label class="field">
+        <span>Password</span>
+        <input type="password" name="password" autocomplete="current-password" required>
+      </label>
+      <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+    </form>
+
+    <p class="hint">
+      Use <code>ADMIN_EMAIL</code> and <code>ADMIN_PASSWORD</code> from your local
+      <code>.env</code>. Do not use real credentials in the demo.
+    </p>
+  </div>
+</div>
+{% endblock %}

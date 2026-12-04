@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · PostureLens{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Overview</p>
+    <h1>Security posture</h1>
+    <p class="muted">
+      Synthetic demo findings. Connect a read-only AWS role when you are ready to scan a sandbox.
+    </p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-ghost" href="/findings">View findings</a>
+    <form method="post" action="/scans/demo" class="inline-form">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="fixed" value="0">
+      <button class="btn btn-primary" type="submit">Run demo scan</button>
+    </form>
+  </div>
+</div>
+
+<div class="banner">
+  <strong>Demo mode</strong>
+  <span>
+    Findings are synthetic. Use “Run scan after fixes” on the Scans page to watch the public
+    bucket and open SSH findings resolve.
+  </span>
+</div>
+
+<section class="metrics">
+  <div class="card metric">
+    <span class="metric-label">Total findings</span>
+    <strong class="metric-value">{{ total_count }}</strong>
+    <span class="muted">All scans</span>
+  </div>
+  <div class="card metric">
+    <span class="metric-label">Open / acknowledged</span>
+    <strong class="metric-value">{{ open_count }}</strong>
+    <span class="muted">Needs attention</span>
+  </div>
+  <div class="card metric">
+    <span class="metric-label">Critical + high</span>
+    <strong class="metric-value danger">{{ critical_high }}</strong>
+    <span class="muted">Unresolved</span>
+  </div>
+  <div class="card metric">
+    <span class="metric-label">Resolved</span>
+    <strong class="metric-value good">{{ resolved_count }}</strong>
+    <span class="muted">Fixed</span>
+  </div>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head">
+      <h2>By severity</h2>
+      <span class="muted">Current findings</span>
+    </div>
+    <div class="bars">
+      {% for severity in severity_order %}
+      {% set count = severity_counts.get(severity, 0) %}
+      <div class="bar-row">
+        <span class="bar-label">
+          <span class="badge sev-{{ severity }}">{{ severity }}</span>
+        </span>
+        <div class="bar-track">
+          <div class="bar-fill sev-{{ severity }}"
+               style="width: {{ (count / severity_max * 100) | round(1) }}%"></div>
+        </div>
+        <span class="bar-count">{{ count }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Last scan</h2>
+      <a href="/scans">History</a>
+    </div>
+    {% if latest_scan %}
+    <p class="scan-meta">
+      <span class="badge status-{{ latest_scan.status }}">{{ latest_scan.status }}</span>
+      <span class="muted">{{ latest_scan.started_at | dt }}</span>
+    </p>
+    <p class="muted">
+      {{ latest_scan.finding_count }} findings ·
+      mode <span class="mono">{{ latest_scan.mode }}</span>
+    </p>
+    {% else %}
+    <div class="empty">No scans yet.</div>
+    {% endif %}
+    <div class="quick-links">
+      <a class="btn btn-ghost" href="/scans">Open scans</a>
+      <a class="btn btn-ghost" href="/accounts">Connect account</a>
+    </div>
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Recent findings</h2>
+    <a href="/findings">All findings</a>
+  </div>
+  {% if recent %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Severity</th>
+          <th>Finding</th>
+          <th>Resource</th>
+          <th>Status</th>
+          <th>Last seen</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for finding in recent %}
+        <tr>
+          <td><span class="badge sev-{{ finding.severity }}">{{ finding.severity }}</span></td>
+          <td>
+            <a href="/findings/{{ finding.id }}">{{ finding.title }}</a>
+            <div class="mono muted small">{{ finding.check_id }}</div>
+          </td>
+          <td class="mono small">{{ finding.resource }}</td>
+          <td><span class="badge status-{{ finding.status }}">{{ finding.status | replace('_', ' ') }}</span></td>
+          <td class="muted small">{{ finding.last_seen | dt }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">No findings yet. Run a demo scan.</div>
+  {% endif %}
+</section>
+{% endblock %}
