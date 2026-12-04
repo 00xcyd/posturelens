@@ -304,7 +304,7 @@ def check_rds_encryption(rds, account_id: str) -> list[FindingResult]:
 
 def check_cloudtrail(cloudtrail, account_id: str) -> list[FindingResult]:
     region = cloudtrail.meta.region_name
-    trails = cloudtrail.describe_trails(includeShadowTrails=True).get("TrailList", [])
+    trails = cloudtrail.describe_trails(includeShadowTrails=True).get("trailList", [])
     healthy = [
         trail
         for trail in trails

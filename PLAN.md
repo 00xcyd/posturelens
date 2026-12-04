@@ -112,6 +112,8 @@ Ship a portfolio-grade, read-only AWS posture dashboard that demonstrates:
 - [x] Audit log records login, scan, and status changes.
 - [x] Real AWS scanner implementation with mocked tests.
 - [x] Real AWS scanner passes against a sandbox account. See `docs/validation.md`.
+- [x] Live critical/high findings remediated and rescanned: 4 → 3 → 2 findings.
+- [x] CloudTrail baseline Terraform and SSH rule remediation.
 - [x] CI runs CodeQL and Dependabot.
 - [ ] CI runs Trivy.
 - [ ] Demo video and blog post are published.

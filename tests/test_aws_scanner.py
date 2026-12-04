@@ -123,13 +123,30 @@ def test_old_access_key_is_medium():
 def test_missing_cloudtrail_is_high():
     cloudtrail = MagicMock()
     cloudtrail.meta.region_name = "us-east-1"
-    cloudtrail.describe_trails.return_value = {"TrailList": []}
+    cloudtrail.describe_trails.return_value = {"trailList": []}
 
     findings = check_cloudtrail(cloudtrail, "123456789012")
 
     assert len(findings) == 1
     assert findings[0].check_id == "cloudtrail_missing_or_incomplete"
     assert findings[0].severity == "high"
+
+
+def test_multiregion_validated_cloudtrail_is_clean():
+    cloudtrail = MagicMock()
+    cloudtrail.meta.region_name = "us-east-1"
+    cloudtrail.describe_trails.return_value = {
+        "trailList": [
+            {
+                "Name": "management-trail",
+                "TrailARN": "arn:aws:cloudtrail:us-east-1:123456789012:trail/management-trail",
+                "IsMultiRegionTrail": True,
+                "LogFileValidationEnabled": True,
+            }
+        ]
+    }
+
+    assert check_cloudtrail(cloudtrail, "123456789012") == []
 
 
 def test_root_without_mfa_is_critical():

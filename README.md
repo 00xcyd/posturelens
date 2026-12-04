@@ -3,8 +3,9 @@
 A small AWS security posture dashboard built as a portfolio project: FastAPI, PostgreSQL,
 server-rendered UI, a synthetic demo scanner, and a read-only AWS role for real scans.
 
-> **Status:** Demo mode + real read-only AWS scanner, validated against a sandbox role on
-> 2026-12-04. Do not point this at production AWS accounts.
+> **Status:** Demo mode + live read-only scan; the critical SSH and high CloudTrail findings
+> were remediated and verified. See [`docs/validation.md`](docs/validation.md). Do not point
+> this at production AWS accounts.
 
 ## What it does
 
@@ -170,6 +171,8 @@ docs/                architecture, demo script, threat model
   CloudTrail, root, GuardDuty/Security Hub.
 - [x] Validate the scanner against a real sandbox account. See
   [`docs/validation.md`](docs/validation.md).
+- [x] Remediate the live critical/high findings and confirm they resolve: SSH revoked,
+  CloudTrail baseline enabled, rescan shows 2 info-only findings.
 - [x] CodeQL and Dependabot.
 - [ ] Trivy image scan.
 - [ ] Deployment: Fly.io/Render + Neon, or ECS Fargate with teardown.
