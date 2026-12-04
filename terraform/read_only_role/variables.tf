@@ -20,3 +20,9 @@ variable "external_id" {
   type        = string
   sensitive   = true
 }
+
+variable "scanner_user_name" {
+  description = "Optional IAM user allowed to assume the role (same-account lab setup)."
+  type        = string
+  default     = ""
+}

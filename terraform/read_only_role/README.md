@@ -26,6 +26,10 @@ terraform apply \
 
 Then paste the `role_arn` output and the External ID into **Accounts** in PostureLens.
 
+If the scanner runs as an IAM user in the same account, pass
+`-var="scanner_user_name=<iam-user>"` so Terraform also attaches a policy that lets that
+user assume only this role.
+
 ## Safety
 
 - Use a dedicated sandbox account, never production.

@@ -66,3 +66,20 @@ resource "aws_iam_role_policy_attachment" "checks" {
   role       = aws_iam_role.read_only.name
   policy_arn = aws_iam_policy.checks.arn
 }
+
+resource "aws_iam_user_policy" "assume_role" {
+  count = var.scanner_user_name == "" ? 0 : 1
+  name  = "${var.role_name}AssumeRole"
+  user  = var.scanner_user_name
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = "sts:AssumeRole"
+        Resource = aws_iam_role.read_only.arn
+      }
+    ]
+  })
+}

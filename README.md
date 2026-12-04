@@ -3,8 +3,8 @@
 A small AWS security posture dashboard built as a portfolio project: FastAPI, PostgreSQL,
 server-rendered UI, a synthetic demo scanner, and a read-only AWS role for real scans.
 
-> **Status:** Demo mode + real read-only AWS scanner (sandbox validation pending). Do not point
-> this at production AWS accounts.
+> **Status:** Demo mode + real read-only AWS scanner, validated against a sandbox role on
+> 2026-12-04. Do not point this at production AWS accounts.
 
 ## What it does
 
@@ -168,7 +168,8 @@ docs/                architecture, demo script, threat model
 - [x] MVP: auth, demo scan, findings, scans, accounts, audit, tests.
 - [x] Real AWS scanner implementation: STS assume role, S3, security groups, IAM, EBS/RDS,
   CloudTrail, root, GuardDuty/Security Hub.
-- [ ] Validate the scanner against a real sandbox account.
+- [x] Validate the scanner against a real sandbox account. See
+  [`docs/validation.md`](docs/validation.md).
 - [x] CodeQL and Dependabot.
 - [ ] Trivy image scan.
 - [ ] Deployment: Fly.io/Render + Neon, or ECS Fargate with teardown.
