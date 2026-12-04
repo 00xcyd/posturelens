@@ -47,8 +47,9 @@ External ID.”
 
 ### 1:45–2:00 — Close
 
-“Next I’m adding the real AWS scanner for S3 public access, open security groups, and IAM MFA,
-then the remaining checks. The repo has the threat model, Terraform, tests, and CI.”
+“The real scanner is implemented with a read-only role and External ID. Next I’m validating it
+against a sandbox account, then recording the full demo. The repo has the threat model,
+Terraform, tests, and CI.”
 
 ## Interview talking points
 

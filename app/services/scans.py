@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Account, Finding, Scan
+from app.scanner.aws import AwsScanner
 from app.scanner.demo import DemoScanner
 
 
@@ -19,12 +20,24 @@ async def run_scan(db: AsyncSession, account: Account, *, fixed: bool = False) -
     await db.commit()
     await db.refresh(scan)
 
-    if account.mode == "demo":
-        results = DemoScanner(fixed=fixed).scan()
-    else:
-        # The real AWS scanner lands in milestone 3. Keeping this explicit is
-        # better than silently returning an empty scan for a connected account.
-        raise NotImplementedError("AWS scanner is not implemented yet")
+    try:
+        if account.mode == "demo":
+            results = DemoScanner(fixed=fixed).scan()
+        elif account.mode == "aws":
+            results = AwsScanner(
+                role_arn=account.role_arn,
+                external_id=account.external_id,
+                expected_account_id=account.aws_account_id,
+            ).scan()
+        else:
+            raise ValueError(f"Unsupported account mode: {account.mode}")
+    except Exception as exc:
+        scan.status = "failed"
+        scan.error = str(exc)[:1000]
+        scan.finished_at = datetime.now(UTC)
+        await db.commit()
+        await db.refresh(scan)
+        return scan
 
     existing_rows = (
         await db.scalars(select(Finding).where(Finding.account_id == account.id))

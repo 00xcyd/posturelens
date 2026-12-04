@@ -3,8 +3,8 @@
 A small AWS security posture dashboard built as a portfolio project: FastAPI, PostgreSQL,
 server-rendered UI, a synthetic demo scanner, and a read-only AWS role for real scans.
 
-> **Status:** MVP / demo mode. The real AWS scanner is the next milestone. Do not point this at
-> production AWS accounts.
+> **Status:** Demo mode + real read-only AWS scanner (sandbox validation pending). Do not point
+> this at production AWS accounts.
 
 ## What it does
 
@@ -89,7 +89,41 @@ More detail: [`docs/architecture.md`](docs/architecture.md).
 
 See [`docs/threat-model.md`](docs/threat-model.md) for the threat model and residual risks.
 
-## Connecting a real AWS sandbox (next milestone)
+## Real AWS scans
+
+The scanner implements read-only checks for:
+
+- S3 public bucket policy and Block Public Access.
+- Security groups open to the internet on 22, 3389, 3306, or 5432.
+- IAM console users without MFA.
+- Active IAM access keys older than 90 days.
+- EBS and RDS encryption.
+- CloudTrail multi-region and log-file validation.
+- Root MFA and root access keys.
+- GuardDuty and Security Hub status; subscription gaps become **info** findings, not crashes.
+
+The app assumes the configured role with `sts:AssumeRole`, verifies the assumed account ID
+matches the account you saved, and never stores AWS keys. A failed assume-role or permission
+error is recorded on the scan instead of crashing the request.
+
+### Local credentials
+
+The web server must not block on an interactive MFA prompt. Use a dedicated, non-interactive
+AWS profile that can assume the read-only role:
+
+```bash
+export AWS_PROFILE=posturelens-scanner
+export AWS_REGION=us-east-1
+uv run uvicorn app.main:app --reload --port 8080
+```
+
+You can also set `AWS_PROFILE` and `AWS_REGION` in `.env`.
+
+A profile with `mfa_serial` is rejected with a clear error. Use temporary credentials
+(`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`) or a dedicated scanner
+principal instead. Do not use root credentials.
+
+### Terraform role
 
 The Terraform in [`terraform/read_only_role`](terraform/read_only_role) creates:
 
@@ -108,7 +142,7 @@ terraform apply \
   -var="external_id=<same value you paste into PostureLens>"
 ```
 
-The scanner will assume the role with `sts:AssumeRole`; it will not store access keys.
+Then add the account in PostureLens and click **Run scan** on the Scans page.
 
 ## Project structure
 
@@ -132,9 +166,11 @@ docs/                architecture, demo script, threat model
 ## Roadmap
 
 - [x] MVP: auth, demo scan, findings, scans, accounts, audit, tests.
-- [ ] Real AWS scanner: STS assume role, S3 public access, open security groups, IAM MFA.
-- [ ] Remaining checks: key age, EBS/RDS encryption, CloudTrail, root posture, GuardDuty status.
-- [ ] CI: CodeQL, Trivy image scan, Dependabot.
+- [x] Real AWS scanner implementation: STS assume role, S3, security groups, IAM, EBS/RDS,
+  CloudTrail, root, GuardDuty/Security Hub.
+- [ ] Validate the scanner against a real sandbox account.
+- [x] CodeQL and Dependabot.
+- [ ] Trivy image scan.
 - [ ] Deployment: Fly.io/Render + Neon, or ECS Fargate with teardown.
 - [ ] Demo video + blog post.
 

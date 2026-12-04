@@ -20,6 +20,9 @@ async def scans_page(
 ):
     scans = (await db.scalars(select(Scan).order_by(Scan.started_at.desc()).limit(25))).all()
     demo_account = await db.scalar(select(Account).where(Account.mode == "demo"))
+    aws_accounts = (
+        await db.scalars(select(Account).where(Account.mode == "aws").order_by(Account.name))
+    ).all()
     return templates.TemplateResponse(
         request=request,
         name="scans.html",
@@ -29,6 +32,7 @@ async def scans_page(
             "active": "scans",
             "scans": scans,
             "demo_account": demo_account,
+            "aws_accounts": aws_accounts,
         },
     )
 
@@ -54,6 +58,33 @@ async def run_demo_scan(
             entity="scan",
             entity_id=str(scan.id),
             detail=f"Demo scan completed with {scan.finding_count} findings",
+        )
+    )
+    await db.commit()
+    return RedirectResponse("/scans", status_code=303)
+
+
+@router.post("/scans/account/{account_id}")
+async def run_connected_account_scan(
+    request: Request,
+    account_id: int,
+    csrf: str = Form(...),
+    user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    verify_csrf(request, csrf)
+    account = await db.get(Account, account_id)
+    if not account or account.mode != "aws":
+        raise HTTPException(status_code=404, detail="AWS account not found")
+
+    scan = await run_scan(db, account)
+    db.add(
+        AuditLog(
+            user_id=user.id,
+            action="scan.aws",
+            entity="scan",
+            entity_id=str(scan.id),
+            detail=f"AWS scan {scan.status} with {scan.finding_count} findings",
         )
     )
     await db.commit()

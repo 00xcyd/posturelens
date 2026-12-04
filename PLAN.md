@@ -110,8 +110,10 @@ Ship a portfolio-grade, read-only AWS posture dashboard that demonstrates:
 - [x] Demo scan populates seven findings.
 - [x] “After fixes” scan resolves exactly two findings.
 - [x] Audit log records login, scan, and status changes.
+- [x] Real AWS scanner implementation with mocked tests.
 - [ ] Real AWS scanner passes against a sandbox account.
-- [ ] CI runs CodeQL and Trivy.
+- [x] CI runs CodeQL and Dependabot.
+- [ ] CI runs Trivy.
 - [ ] Demo video and blog post are published.
 
 ## Risks and mitigations

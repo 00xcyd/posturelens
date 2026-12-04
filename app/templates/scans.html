@@ -47,7 +47,10 @@
         <tr>
           <td class="muted small">{{ scan.started_at | dt }}</td>
           <td><span class="badge mode">{{ scan.mode }}</span></td>
-          <td><span class="badge status-{{ scan.status }}">{{ scan.status }}</span></td>
+          <td>
+            <span class="badge status-{{ scan.status }}">{{ scan.status }}</span>
+            {% if scan.error %}<div class="muted small">{{ scan.error }}</div>{% endif %}
+          </td>
           <td>{{ scan.finding_count }}</td>
           <td class="muted small">{{ scan.finished_at | dt }}</td>
         </tr>
@@ -57,6 +60,48 @@
   </div>
   {% else %}
   <div class="empty">No scans yet. Run one above.</div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Connected AWS accounts</h2>
+    <span class="muted">{{ aws_accounts | length }}</span>
+  </div>
+  {% if aws_accounts %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Account</th>
+          <th>Role</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for account in aws_accounts %}
+        <tr>
+          <td>{{ account.name }}</td>
+          <td class="mono">{{ account.aws_account_id }}</td>
+          <td class="mono small">{{ account.role_arn }}</td>
+          <td>
+            <form method="post" action="/scans/account/{{ account.id }}" class="inline-form">
+              <input type="hidden" name="csrf" value="{{ csrf }}">
+              <button class="btn btn-ghost" type="submit">Run scan</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">
+    The app needs a non-interactive AWS profile that can assume the role. Set
+    <code>AWS_PROFILE</code> before starting the server; do not use a profile that prompts for MFA.
+  </p>
+  {% else %}
+  <div class="empty">No AWS accounts connected. Add one on the Accounts page.</div>
   {% endif %}
 </section>
 

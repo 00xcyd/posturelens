@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     session_cookie: str = "posturelens_session"
     secure_cookies: bool = False
     demo_mode: bool = True
+    aws_region: str = "us-east-1"
+    aws_profile: str | None = None
 
     model_config = SettingsConfigDict(
         env_file=".env",

@@ -8,7 +8,7 @@ flowchart LR
     web --> db[("PostgreSQL<br/>or SQLite")]
     web --> service["Scan service"]
     service --> demo["DemoScanner"]
-    service -.-> aws["AwsScanner<br/>milestone 3"]
+    service -.-> aws["AwsScanner"]
     aws -.->|"sts:AssumeRole<br/>ExternalId"| role["Read-only IAM role"]
     role -.-> api["AWS read APIs"]
 ```

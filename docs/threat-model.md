@@ -38,7 +38,7 @@
 - No rate limiting yet.
 - Single admin role; no viewer role in the UI yet.
 - SQLite is used for local demos; production should use Postgres with a restricted DB user.
-- The AWS scanner is not implemented yet; the account form stores metadata only.
+- The AWS scanner is implemented but has not been validated against a live sandbox in CI.
 - No automated remediation; findings are read-only by design.
 
 ## Out of scope

@@ -32,3 +32,31 @@ async def test_demo_scan_resolves_fixed_findings(session_factory):
             "s3_public_bucket",
             "sg_open_ssh",
         }
+
+
+async def test_aws_scan_failure_is_recorded(session_factory, monkeypatch):
+    class FailingScanner:
+        def __init__(self, **kwargs):
+            pass
+
+        def scan(self):
+            raise RuntimeError("assume role denied")
+
+    monkeypatch.setattr("app.services.scans.AwsScanner", FailingScanner)
+
+    async with session_factory() as session:
+        account = Account(
+            name="AWS sandbox",
+            aws_account_id="123456789012",
+            role_arn="arn:aws:iam::123456789012:role/PostureLensReadOnly",
+            external_id="test-external-id",
+            mode="aws",
+        )
+        session.add(account)
+        await session.commit()
+        await session.refresh(account)
+
+        scan = await run_scan(session, account)
+
+        assert scan.status == "failed"
+        assert "assume role denied" in (scan.error or "")
