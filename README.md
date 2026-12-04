@@ -28,9 +28,9 @@ server-rendered UI, a synthetic demo scanner, and a read-only AWS role for real 
 
 ## Demo
 
-[Watch the 29-second silent walkthrough](docs/demo.mp4): demo scan, finding detail, “after
-fixes” rescan, resolved findings, and the audit trail. The narration script is in
-[`docs/demo-script.md`](docs/demo-script.md).
+![PostureLens demo preview](docs/demo-preview.gif)
+
+[Full 29-second silent walkthrough](docs/demo.mp4)
 
 ## Quick start (SQLite, no Docker)
 
@@ -55,17 +55,13 @@ docker compose up --build
 Open <http://127.0.0.1:8080>. The app uses Postgres on port `5434` on the host and `5432`
 inside the Compose network.
 
-## Demo flow
+## Demo highlights
 
-1. Sign in.
-2. Dashboard shows seven findings, including a critical public S3 bucket and a high
-   SSH-open security group.
-3. Open the S3 finding and read the remediation.
-4. Go to **Scans** → **Run scan after fixes**.
-5. Return to the dashboard: the two fixed findings are now **resolved**.
-6. Open **Audit** to show the login, scan, and status-change trail.
-
-A 2-minute recording script is in [`docs/demo-script.md`](docs/demo-script.md).
+- Seven synthetic findings, including a critical public S3 bucket and a high SSH-open
+  security group.
+- The finding detail shows the evidence and remediation.
+- “Run scan after fixes” resolves the two fixed findings.
+- The audit log records login, scan, and status changes.
 
 ## Architecture
 
@@ -75,7 +71,7 @@ flowchart LR
     web --> db[("PostgreSQL / SQLite")]
     web --> service["Scan service"]
     service --> demo["DemoScanner<br/>synthetic findings"]
-    service -.-> aws["AwsScanner<br/>milestone 3"]
+    service -.-> aws["AwsScanner"]
     aws -.->|"AssumeRole + ExternalId"| role["Read-only IAM role"]
     role -.-> apis["AWS read APIs<br/>S3, EC2, IAM, RDS, CloudTrail"]
 ```

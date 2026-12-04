@@ -12,7 +12,6 @@ build/
 .coverage
 htmlcov/
 node_modules/
-.aws-validation.env
 .terraform/
 *.tfstate
 *.tfstate.*

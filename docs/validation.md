@@ -2,8 +2,8 @@
 
 **Date:** 2026-12-04
 
-**Scope:** read-only scan of a non-production AWS account using the `ftc-labs` lab identity and
-the `PostureLensReadOnly` role (same-account role assumption), followed by remediation.
+**Scope:** read-only scan of a non-production AWS account using a dedicated read-only IAM
+role, followed by remediation.
 
 **Trust path:** the app assumed the role with `sts:AssumeRole` and an `ExternalId`. No AWS
 access keys were stored in the app.
@@ -58,20 +58,3 @@ instead of only mocked clients.
 - A failed scan is recorded instead of taking down the request.
 - The web UI **Run scan** path works end to end.
 - Findings transition to **resolved** when the underlying issue is fixed.
-
-## Cleanup
-
-The read-only role and CloudTrail trail are kept for the demo. To remove them:
-
-```bash
-cd ~/Projects/posturelens/terraform/cloudtrail
-terraform destroy -var="bucket_suffix=<value from .aws-validation.env>"
-
-cd ~/Projects/posturelens/terraform/read_only_role
-terraform destroy \
-  -var="trusted_principal_arn=arn:aws:iam::<account>:user/ftc-labs" \
-  -var="external_id=<value from .aws-validation.env>" \
-  -var="scanner_user_name=ftc-labs"
-```
-
-Empty the CloudTrail bucket before destroying it. Do not commit `.aws-validation.env`.
